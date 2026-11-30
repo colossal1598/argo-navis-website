@@ -71,7 +71,7 @@ const steps = [
   },
 ];
 
-/* Contact form fields. email + message are required by api/leads.ts. */
+/* Contact form fields. email + message are required by the submitLead Action (phone is built into ContactForm). */
 const fields = [
   { id: "name", label: "שם מלא", type: "text" as const, placeholder: "למשל: יוסי לוי", required: true },
   { id: "email", label: "אימייל", type: "email" as const, placeholder: "you@business.com", required: true },
@@ -338,19 +338,5 @@ const fields = [
     successText="קיבלנו, נחזור אליכם בהקדם."
     turnstileHint="הגנת בוטים עדיין לא הוגדרה."
     challengeErrorText="יש להשלים את אימות האבטחה לפני שליחה."
-    contactMethodLabel="איך נוח לכם שנחזור אליכם?"
-    contactMethods={[
-      { id: "phone", label: "טלפון" },
-      { id: "whatsapp", label: "ווטסאפ" },
-      { id: "email", label: "אימייל" },
-      { id: "telegram", label: "טלגרם" },
-    ]}
-    contactDetailsRequiredText="צריך למלא פרטי קשר עבור הערוץ שבחרתם."
-    contactDetailsPlaceholders={{
-      email: "",
-      phone: "050-0000000",
-      telegram: "שם משתמש בטלגרם (עם @)",
-      whatsapp: "מספר ווטסאפ (כולל קידומת)",
-    }}
   />
 </Layout>

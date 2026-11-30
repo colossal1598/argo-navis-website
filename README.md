@@ -1,7 +1,7 @@
 # Argo Navis – Agency Website
 
 Argo Navis is a lead-generation and showcase website for a digital agency.  
-It highlights our core services, showcases past work, and drives inbound leads via dynamic forms connected to Supabase.
+It highlights our core services, showcases past work, and drives inbound leads into the CRM via an n8n intake webhook.
 
 ## Project Overview
 
@@ -35,24 +35,19 @@ It highlights our core services, showcases past work, and drives inbound leads v
   - Problem → solution → results format.
   - Visuals (screenshots, mockups, metrics) where relevant.
 
-- **Lead form + email notifications (Supabase + Resend)**
-  - Configurable forms for different entry points (main page, service pages, sub‑pages).
-  - Form submissions stored in **Supabase**.
-  - Captures `name`, `email`, optional `website`, `message`, and `source`.
-  - Captures preferred contact channel in this order: `email` → `phone` → `telegram` → `whatsapp`.
-  - For non-email channels, opens and requires a channel-specific contact details input.
-  - Turnstile token is verified server-side before insert.
-  - Multiple form "types" possible (e.g., discovery call, audit request, custom quote).
-  - On successful insert, two transactional emails fire via **Resend**:
-    - **Lead auto-reply** (`hello@argo-navis.net` → submitter): branded confirmation with a dynamic subject line, service-specific copy, echoed message, website callout (if provided), and contact method acknowledgement.
-    - **Owner notification** (`leads@argo-navis.net` → `jason@argo-navis.net`, hardcoded in `api/leads.ts`): compact table of all lead fields — name, email, website, contact method, message, source, UTC timestamp — with a Supabase dashboard link.
+- **Lead form → CRM (Astro Action + n8n + Resend)**
+  - One `ContactForm` component on every lead page; fields per page via props, plus a built-in required phone field.
+  - Submits to the `submitLead` Astro Action (`src/actions/index.ts`), which verifies Turnstile, validates, normalizes the phone (972…) and POSTs the lead to the n8n Website Intake webhook as `website_lead.v1` (CRM upsert, Telegram alert, Meta CAPI happen in n8n).
+  - First-touch attribution (utm_*, gclid, fbclid, external referrer, landing page) is captured per session by `AttributionCapture.astro` and sent with the lead.
+  - Fallbacks: direct Telegram alert when n8n fails; owner notification email (to `LEAD_OWNER_EMAIL`) always. The visitor sees success if any one leg delivered.
+  - Auto-reply to the lead via **Resend** (EN/HE by locale), sent after the response with `waitUntil`.
 
 ## Tech Stack
 
 - **Framework**: Astro
 - **Language**: TypeScript/JavaScript (Astro components + vanilla JS islands)
 - **Styling**: Tailwind CSS
-- **Database**: Supabase (Postgres) for storing form submissions
+- **Leads**: Astro Action → n8n webhook → CRM (no database in this repo)
 - **Email**: Resend (transactional — lead auto-reply + owner notification)
 - **Bot protection**: Cloudflare Turnstile (form verification)
 - **Localization**: English (default) + Hebrew routes under `/he/...` with RTL layout
@@ -87,7 +82,7 @@ It highlights our core services, showcases past work, and drives inbound leads v
    `.env` feeds Vite (`import.meta.env`, used for the browser-safe Turnstile
    site key), while `.dev.vars` feeds the actual Cloudflare Workers runtime
    that `astro dev` runs under (used for every server-side secret read via
-   `cloudflare:workers`'s `env`, e.g. in `api/leads.ts`). `.env` alone is
+   `cloudflare:workers`'s `env`, e.g. in `src/actions/index.ts`). `.env` alone is
    **not** enough to test the lead form locally.
 
    ```bash
@@ -100,19 +95,14 @@ It highlights our core services, showcases past work, and drives inbound leads v
    - The same server-side vars below, for convenience/reference (astro dev won't actually read them from here)
 
    Fill in `.dev.vars`:
-   - `SUPABASE_URL` — Supabase Dashboard → Settings → API → Project URL
-   - `SUPABASE_SECRET_KEY` — Supabase Dashboard → Settings → **API Keys** tab → **Secret key** (`sb_secret_...`). Do NOT use the legacy `service_role` JWT key.
    - `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile secret key (server only). Can be left blank in dev — enforcement is soft there by design.
    - `RESEND_API_KEY` — Resend Dashboard → API Keys → Create API Key (Sending access). See [resend.com](https://resend.com). Leave blank during routine form testing to avoid sending real emails for test submissions.
 
-   The owner notification address is hardcoded in `api/leads.ts` (`jason@argo-navis.net`) — there is no env var for it.
+   - `N8N_LEAD_WEBHOOK_URL`, `N8N_LEAD_WEBHOOK_SECRET` — n8n Website Intake webhook + shared secret. Leave blank in dev unless testing the CRM path.
+   - `LEAD_OWNER_EMAIL` — where the owner notification goes.
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — direct alert when n8n is down.
 
-3. **Create the Supabase `leads` table**
-
-   In your Supabase project: **SQL Editor → New query**, paste the contents of
-   `src/lib/schema.sql`, and click **Run**.
-
-4. **Start the dev server**
+3. **Start the dev server**
 
    ```bash
    npm run dev
@@ -120,14 +110,14 @@ It highlights our core services, showcases past work, and drives inbound leads v
 
    The site will be at `http://localhost:4321`.
 
-5. **Deploy to Cloudflare Pages**
+4. **Deploy to Cloudflare**
 
    ```bash
    npm run build
    ```
 
-   Set all env vars (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`,
-   `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`) in Cloudflare Pages → Settings →
+   Set all env vars (`PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`,
+   `N8N_LEAD_WEBHOOK_URL`, `N8N_LEAD_WEBHOOK_SECRET`, `LEAD_OWNER_EMAIL`, `TELEGRAM_*`) in Cloudflare Pages → Settings →
    Environment variables. `PUBLIC_TURNSTILE_SITE_KEY` specifically must be set
    as a **build-time** variable (not only a Functions-only secret) — Vite
    inlines it into the client bundle at build time, so it will be missing
@@ -150,7 +140,7 @@ src/
     ServiceHero.astro     ← hero for each service page
     ShowcaseCard.astro    ← card used in service page grids
     ShowcaseSection.astro ← Problem / Solution / Results block
-    ContactForm.astro     ← lead-capture form (posts to /api/leads)
+    ContactForm.astro     ← lead-capture form (calls the submitLead Action)
   pages/
     index.astro           ← main landing page
     he/
@@ -165,12 +155,12 @@ src/
       index.astro         ← Websites service page
     campaigns/
       index.astro         ← Campaigns service page
-    api/
-      leads.ts            ← POST endpoint — validates, saves to Supabase, sends Resend emails
   lib/
     locale.ts             ← locale path helpers (EN/HE switch)
-    supabase.ts           ← Supabase client (server-side only)
-    schema.sql            ← SQL to create the leads table
+    leadForm.ts           ← phone copy/normalization + attribution keys
+    leadEmails.ts         ← Resend email HTML (auto-reply EN/HE, owner notification)
+  actions/
+    index.ts              ← submitLead Action — validates, sends to n8n, fallbacks, emails
   styles/
     global.css            ← Tailwind import + brand design tokens
 ```
@@ -192,11 +182,11 @@ src/
 | Contact method buttons | `src/components/ContactForm.astro` → `contactMethods` (order controls button order) |
 | Channel details field | `src/components/ContactForm.astro` → `contactDetailsRequiredText` + `contactDetailsPlaceholders` |
 | Contact DB columns | `src/lib/schema.sql` (`contact_method`, `contact_details`) |
-| Supabase table name | `src/pages/api/leads.ts` → `TABLE` constant |
-| Turnstile enforcement | `src/pages/api/leads.ts` (strict in production, soft in development) |
-| Lead auto-reply email copy | `src/pages/api/leads.ts` → `buildLeadReplyHtml` + `sourceLabel` + `leadReplySubject` |
-| Owner notification email | `src/pages/api/leads.ts` → `buildOwnerNotificationHtml` |
-| Resend sender addresses | `src/pages/api/leads.ts` → `from` fields in the two `resend.emails.send()` calls |
+| n8n payload contract | `src/actions/index.ts` → `buildPayload` (`website_lead.v1`) |
+| Turnstile enforcement | `src/actions/index.ts` (strict in production, soft in development) |
+| Lead auto-reply email copy | `src/lib/leadEmails.ts` → `buildLeadReplyHtml` + `sourceLabel` + `leadReplySubject` |
+| Owner notification email | `src/lib/leadEmails.ts` → `buildOwnerNotificationHtml` |
+| Resend sender addresses | `src/actions/index.ts` → `from` fields in the two `resend.emails.send()` calls |
 
 ---
 

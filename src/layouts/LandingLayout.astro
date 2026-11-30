@@ -17,6 +17,7 @@
 */
 import { type SiteLocale, stripLocalePrefix, withLocale } from "../lib/locale";
 import MetaPixel from "../components/MetaPixel.astro";
+import AttributionCapture from "../components/AttributionCapture.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -149,6 +150,8 @@ const fontFamily = locale === "he"
       layouts for consistent sitewide PageView/retargeting signal.
     -->
     <MetaPixel />
+    <!-- First-touch UTM / click-ID / referrer for the lead form — see AttributionCapture.astro. -->
+    <AttributionCapture />
 
     <script is:inline>
       (() => {

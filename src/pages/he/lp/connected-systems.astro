@@ -12,10 +12,12 @@
   .apm/memory/copy/he/lp-connected-systems-he.md) — re-read that file
   before editing any string below; it is the approved source of truth.
 
-  INTEGRATION NOTE (same as the EN page, see lp-pattern.md): email
-  added (backend-required, not in copy); phone leads the contact-method
-  picker (copy's own field label is "טלפון / וואטסאפ", phone-first);
-  "current tools" + "message" combined into one required message field.
+  INTEGRATION NOTE: ContactForm adds its own required phone field (the
+  CRM and the WhatsApp follow-up key on phone), so the copy's
+  phone/WhatsApp field needs nothing here. Email stays required (the
+  auto-reply goes there). The submitLead Action (src/actions/index.ts)
+  reads only name / phone / email / website / message — any other field
+  id is dropped, so extra questions are folded into `message`.
 */
 import LandingLayout from "../../../layouts/LandingLayout.astro";
 import LPHero from "../../../components/LPHero.astro";
@@ -49,12 +51,6 @@ const fields = [
   },
 ];
 
-const contactMethods = [
-  { id: "phone" as const, label: "טלפון" },
-  { id: "whatsapp" as const, label: "וואטסאפ" },
-  { id: "email" as const, label: "אימייל" },
-  { id: "telegram" as const, label: "טלגרם" },
-];
 ---
 
 <LandingLayout
@@ -96,7 +92,6 @@ const contactMethods = [
     heading="נמאס להיות הגשר בין המערכות שלכם?"
     subheading="ספרו לנו במה אתם כבר משתמשים — נגיד לכם בכנות מה באמת אפשר לחבר."
     fields={fields}
-    contactMethods={contactMethods}
     submitLabel="הראו לי מה אפשר לחבר"
     reassurance="בלי מצגת מוכנה מראש. קודם נדבר על מה מתאים לעסק שלכם."
     source="lp-connected-systems-he"
@@ -104,14 +99,6 @@ const contactMethods = [
     successText="קיבלנו, נחזור אליכם בהקדם."
     turnstileHint="הגנת בוטים עדיין לא הוגדרה."
     challengeErrorText="יש להשלים את אימות האבטחה לפני שליחה."
-    contactMethodLabel="איך נוח לכם שנחזור אליכם?"
-    contactDetailsRequiredText="צריך למלא פרטי קשר עבור הערוץ שבחרתם."
-    contactDetailsPlaceholders={{
-      email: "",
-      phone: "מספר טלפון (כולל קידומת)",
-      telegram: "שם משתמש בטלגרם (עם @)",
-      whatsapp: "מספר ווטסאפ (כולל קידומת)",
-    }}
   />
 
 </LandingLayout>

@@ -11,7 +11,7 @@
        immediately removing it means a direct visit or a refresh of
        this page never re-fires the event — the key is simply absent
        on any load after the first. CAPI dedup is unaffected: the same
-       event_id was already persisted via the /api/leads insert before
+       event_id was already sent to n8n by the submitLead Action before
        the redirect happened.
 
     2. Wire the same guarded `fbq('track','Contact')` click tracking

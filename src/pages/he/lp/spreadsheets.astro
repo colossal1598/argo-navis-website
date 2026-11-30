@@ -11,11 +11,12 @@
   .apm/memory/copy/he/lp-spreadsheets-he.md) — re-read that file before
   editing any string below; it is the approved source of truth.
 
-  INTEGRATION NOTE (same constraint as the EN page, see lp-pattern.md):
-  email added (backend-required, not in the approved copy); phone/
-  WhatsApp via ContactForm's contact-method picker (WhatsApp-first,
-  matching this page's WhatsApp-heavy angle); "business type" + "pain
-  point" combined into one required message textarea.
+  INTEGRATION NOTE: ContactForm adds its own required phone field (the
+  CRM and the WhatsApp follow-up key on phone), so the copy's
+  phone/WhatsApp field needs nothing here. Email stays required (the
+  auto-reply goes there). The submitLead Action (src/actions/index.ts)
+  reads only name / phone / email / website / message — any other field
+  id is dropped, so extra questions are folded into `message`.
 */
 import LandingLayout from "../../../layouts/LandingLayout.astro";
 import LPHero from "../../../components/LPHero.astro";
@@ -49,12 +50,6 @@ const fields = [
   },
 ];
 
-const contactMethods = [
-  { id: "whatsapp" as const, label: "וואטסאפ" },
-  { id: "phone" as const, label: "טלפון" },
-  { id: "email" as const, label: "אימייל" },
-  { id: "telegram" as const, label: "טלגרם" },
-];
 ---
 
 <LandingLayout
@@ -96,7 +91,6 @@ const contactMethods = [
     heading="עדיין עובדים ידנית? בואו נסתכל על זה ביחד."
     subheading="משאירים פרטים, חוזרים אליכם תוך 24 שעות לשיחה קצרה על איך הגיליון שלכם באמת עובד היום. בלי מצגת מוכנה מראש. קודם שואלים, ואז אומרים בכנות מה שווה לתקן."
     fields={fields}
-    contactMethods={contactMethods}
     submitLabel="לתיאום שיחה קצרה"
     reassurance="בלי עלות ובלי התחייבות. רק מבט כן על איך העסק רץ היום."
     source="lp-spreadsheets-he"
@@ -104,14 +98,6 @@ const contactMethods = [
     successText="קיבלנו, נחזור אליכם בהקדם."
     turnstileHint="הגנת בוטים עדיין לא הוגדרה."
     challengeErrorText="יש להשלים את אימות האבטחה לפני שליחה."
-    contactMethodLabel="איך נוח לכם שנחזור אליכם?"
-    contactDetailsRequiredText="צריך למלא פרטי קשר עבור הערוץ שבחרתם."
-    contactDetailsPlaceholders={{
-      email: "",
-      phone: "מספר טלפון (כולל קידומת)",
-      telegram: "שם משתמש בטלגרם (עם @)",
-      whatsapp: "מספר ווטסאפ (כולל קידומת)",
-    }}
   />
 
 </LandingLayout>

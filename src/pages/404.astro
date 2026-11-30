@@ -8,7 +8,7 @@
   project's Worker (via the Astro Cloudflare adapter) already runs
   on-demand for any request that doesn't match a prerendered static asset
   — exactly what happens on a bad URL — so `export const prerender = false`
-  below (the same technique already used by /api/leads.ts) makes this page
+  below (on demand on the Worker, like the submitLead Action) makes this page
   render dynamically per request instead of being baked once at build
   time. That gives it the REAL requested pathname via Astro.url, so
   /he/whatever-does-not-exist gets genuine server-rendered Hebrew (correct

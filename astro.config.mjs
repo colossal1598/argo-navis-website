@@ -16,8 +16,9 @@ export default defineConfig({
   /*
     In Astro 6, the default output is "static" — pages are pre-rendered
     at build time (fast). Any file with `export const prerender = false`
-    runs ON DEMAND on the server instead, which is how our /api/leads
-    endpoint works. No extra config needed; this is the default.
+    runs ON DEMAND on the server instead (the 404 page). Astro Actions
+    (src/actions — the lead form's submitLead) always run on demand on
+    the Worker via the adapter. No extra config needed.
   */
   adapter: cloudflare(),
 

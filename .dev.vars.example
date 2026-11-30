@@ -4,23 +4,15 @@
 # WHY THIS FILE EXISTS SEPARATELY FROM .env.example:
 # The @astrojs/cloudflare adapter runs local `astro dev` inside the actual
 # Cloudflare Workers runtime. Server-side code reads secrets via
-# `import { env } from "cloudflare:workers"` (see src/pages/api/leads.ts),
+# `import { env } from "cloudflare:workers"` (see src/actions/index.ts),
 # and that runtime ONLY receives values from .dev.vars — never from .env.
 # .env only feeds Vite's import.meta.env, which is how the browser-safe
 # PUBLIC_TURNSTILE_SITE_KEY reaches the client. Without a .dev.vars file,
-# every one of the vars below is undefined during local dev, and the
-# Supabase insert in api/leads.ts will fail every time.
-
-# Found in your Supabase project:  Settings → API → Project URL
-SUPABASE_URL=https://your-project-id.supabase.co
-
-# Found in your Supabase project:  Settings → API Keys → API Keys tab → Secret key
-# Format: sb_secret_...  (NOT the legacy service_role JWT key)
-SUPABASE_SECRET_KEY=sb_secret_your-secret-key-here
+# every one of the vars below is undefined during local dev.
 
 # Cloudflare Turnstile secret key (server-side only, verifies the token
 # the widget sends). In dev this can be left blank — Turnstile enforcement
-# is soft in dev by design (see api/leads.ts), so the challenge is skipped
+# is soft in dev by design (see src/actions/index.ts), so the challenge is skipped
 # rather than rejected when this is unset. Fill it in only when you
 # specifically want to test the verification call itself.
 TURNSTILE_SECRET_KEY=your-turnstile-secret-key
@@ -37,6 +29,10 @@ RESEND_API_KEY=
 # submission fires the owner's real Telegram alert and a Meta CAPI event.
 # The send is skipped entirely when this is empty.
 N8N_LEAD_WEBHOOK_URL=
+N8N_LEAD_WEBHOOK_SECRET=
+
+# Owner notification email for every lead. Blank = no owner email.
+LEAD_OWNER_EMAIL=
 
 # Telegram direct alert — used ONLY when the n8n webhook fails (n8n
 # normally sends the Telegram alert). Same bot + chat n8n uses.

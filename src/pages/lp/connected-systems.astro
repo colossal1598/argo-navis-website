@@ -11,18 +11,12 @@
   that file before editing any string below; it is the approved source
   of truth.
 
-  INTEGRATION NOTE (lp-pattern.md "Leads.ts checklist"): the approved
-  copy asks for 4 fields (name, phone/WhatsApp, current tools, message).
-  The shared /api/leads endpoint only saves name/email/message by exact
-  field name, so: email is added (not in the approved copy, but the
-  backend hard-requires it); phone/WhatsApp goes through ContactForm's
-  built-in contact-method picker, reordered to lead with Phone (the
-  copy's own field label is "Phone / WhatsApp", phone-first) instead of
-  a new custom field that would silently lose the data; "current tools"
-  and "message" combine into one required message textarea — the one
-  open-ended field the backend actually saves and emails. (The backend
-  hard-requires a non-empty message, so this combined field can't stay
-  optional the way the copy's original two half-fields were.)
+  INTEGRATION NOTE: ContactForm adds its own required phone field (the
+  CRM and the WhatsApp follow-up key on phone), so the copy's
+  phone/WhatsApp field needs nothing here. Email stays required (the
+  auto-reply goes there). The submitLead Action (src/actions/index.ts)
+  reads only name / phone / email / website / message — any other field
+  id is dropped, so extra questions are folded into `message`.
 */
 import LandingLayout from "../../layouts/LandingLayout.astro";
 import LPHero from "../../components/LPHero.astro";
@@ -70,14 +64,6 @@ const fields = [
   },
 ];
 
-/* Phone leads the contact-method picker — the copy's own field label is
-   "Phone / WhatsApp", phone-first. */
-const contactMethods = [
-  { id: "phone" as const, label: "Phone" },
-  { id: "whatsapp" as const, label: "WhatsApp" },
-  { id: "email" as const, label: "Email" },
-  { id: "telegram" as const, label: "Telegram" },
-];
 ---
 
 <LandingLayout
@@ -116,7 +102,6 @@ const contactMethods = [
     heading="Tired of being the bridge between your own systems?"
     subheading="Tell us what you're already using — we'll tell you honestly what can actually be connected."
     fields={fields}
-    contactMethods={contactMethods}
     submitLabel="Show me what can connect"
     reassurance="No pitch prepared in advance. We ask about your setup first."
     source="lp-connected-systems"

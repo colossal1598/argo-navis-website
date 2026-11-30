@@ -10,16 +10,12 @@
   Copy source: .apm/memory/copy/lp-ai-agents-en.md — re-read that file
   before editing any string below; it is the approved source of truth.
 
-  INTEGRATION NOTE (lp-pattern.md "Leads.ts checklist"): the approved
-  copy asks for a combined "Email or phone" field. The shared /api/leads
-  endpoint requires its own `email` field by exact name (regex-validated,
-  hard 400 without it) and doesn't support a free-text "or phone"
-  alternative — so this page keeps a standard required email field and
-  leaves the contact-method picker at its default order (this LP's angle
-  isn't phone/WhatsApp-specific the way missed-calls or connected-systems
-  is). The "task" field is deliberately `type: "text"` (not textarea) per
-  the copy's own "(short text)" note, but still uses field id `message`
-  — the one field the backend actually saves and emails.
+  INTEGRATION NOTE: ContactForm adds its own required phone field (the
+  CRM and the WhatsApp follow-up key on phone), so the copy's
+  phone/WhatsApp field needs nothing here. Email stays required (the
+  auto-reply goes there). The submitLead Action (src/actions/index.ts)
+  reads only name / phone / email / website / message — any other field
+  id is dropped, so extra questions are folded into `message`.
 */
 import LandingLayout from "../../layouts/LandingLayout.astro";
 import LPHero from "../../components/LPHero.astro";

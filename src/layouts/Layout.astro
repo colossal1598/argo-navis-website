@@ -2,6 +2,7 @@
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import MetaPixel from "../components/MetaPixel.astro";
+import AttributionCapture from "../components/AttributionCapture.astro";
 import "../styles/global.css";
 import { stripLocalePrefix, type SiteLocale, withLocale } from "../lib/locale";
 
@@ -93,6 +94,8 @@ const hebrewURL = new URL(withLocale(canonicalPath, "he"), siteUrl);
 
     <!-- Meta Pixel — env-gated, see MetaPixel.astro. Sitewide for PageView / retargeting signal. -->
     <MetaPixel />
+    <!-- First-touch UTM / click-ID / referrer for the lead form — see AttributionCapture.astro. -->
+    <AttributionCapture />
     <script is:inline>
       (() => {
         const key = "argo-theme";

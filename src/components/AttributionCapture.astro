@@ -1,0 +1,41 @@
+---
+/*
+  ATTRIBUTION CAPTURE — first-touch marketing data for the lead form.
+  Included once in each layout (Layout.astro, LandingLayout.astro).
+
+  On the first page of a browser session it stores, in sessionStorage
+  under ATTRIBUTION_STORAGE_KEY: utm_* / gclid / fbclid from the URL,
+  the external referrer (own-site referrers are ignored) and the
+  landing page path. Later pages in the same session never overwrite
+  it. ContactForm.astro sends it with the lead; the submitLead Action
+  whitelists the keys again server-side before passing them to n8n.
+
+  sessionStorage only: nothing persists after the tab closes, no cookie.
+  Any storage failure is a silent no-op — tracking never breaks a page.
+*/
+---
+<script>
+  import { ATTRIBUTION_STORAGE_KEY, ATTRIBUTION_URL_PARAMS } from "../lib/leadForm";
+
+  try {
+    if (!sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY)) {
+      const params = new URLSearchParams(window.location.search);
+      const data: Record<string, string> = {};
+
+      for (const key of ATTRIBUTION_URL_PARAMS) {
+        const value = params.get(key);
+        if (value) data[key] = value.slice(0, 500);
+      }
+
+      if (document.referrer) {
+        const referrer = new URL(document.referrer);
+        if (referrer.host !== window.location.host) data.referrer = referrer.origin + referrer.pathname;
+      }
+
+      data.landing_page = window.location.pathname;
+      sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(data));
+    }
+  } catch {
+    // Storage blocked or a malformed referrer — attribution is best-effort.
+  }
+</script>

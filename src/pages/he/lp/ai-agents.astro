@@ -9,12 +9,12 @@
   file before editing any string below; it is the approved source of
   truth, not this file.
 
-  INTEGRATION NOTE (same as the EN page, see lp-pattern.md): copy's
-  field 2 is a merged "Email or phone" field — not supported by the
-  backend's own regex-validated email field, so kept a standard
-  required email field and left contactMethods at default order (this
-  LP's angle isn't phone/WhatsApp-specific). The "task" field is
-  "(טקסט קצר)" per copy — used type: "text", field id "message".
+  INTEGRATION NOTE: ContactForm adds its own required phone field (the
+  CRM and the WhatsApp follow-up key on phone), so the copy's
+  phone/WhatsApp field needs nothing here. Email stays required (the
+  auto-reply goes there). The submitLead Action (src/actions/index.ts)
+  reads only name / phone / email / website / message — any other field
+  id is dropped, so extra questions are folded into `message`.
 */
 import LandingLayout from "../../../layouts/LandingLayout.astro";
 import LPHero from "../../../components/LPHero.astro";
@@ -95,20 +95,6 @@ const fields = [
     successText="קיבלנו, נחזור אליכם בהקדם."
     turnstileHint="הגנת בוטים עדיין לא הוגדרה."
     challengeErrorText="יש להשלים את אימות האבטחה לפני שליחה."
-    contactMethodLabel="איך נוח לכם שנחזור אליכם?"
-    contactMethods={[
-      { id: "email", label: "אימייל" },
-      { id: "phone", label: "טלפון" },
-      { id: "telegram", label: "טלגרם" },
-      { id: "whatsapp", label: "ווטסאפ" },
-    ]}
-    contactDetailsRequiredText="צריך למלא פרטי קשר עבור הערוץ שבחרתם."
-    contactDetailsPlaceholders={{
-      email: "",
-      phone: "מספר טלפון (כולל קידומת)",
-      telegram: "שם משתמש בטלגרם (עם @)",
-      whatsapp: "מספר ווטסאפ (כולל קידומת)",
-    }}
   />
 
 </LandingLayout>

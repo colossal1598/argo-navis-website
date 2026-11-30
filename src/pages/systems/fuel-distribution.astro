@@ -67,7 +67,7 @@ const steps = [
   },
 ];
 
-/* Contact form fields. email + message are required by api/leads.ts. */
+/* Contact form fields. email + message are required by the submitLead Action (phone is built into ContactForm). */
 const fields = [
   { id: "name", label: "Full name", type: "text" as const, placeholder: "Your name", required: true },
   { id: "email", label: "Email", type: "email" as const, placeholder: "you@business.com", required: true },
@@ -326,11 +326,5 @@ const fields = [
     reassurance=""
     whatsappFormLabel="Message me directly on WhatsApp"
     source="systems-fuel-distribution"
-    contactMethods={[
-      { id: "phone", label: "Phone" },
-      { id: "whatsapp", label: "WhatsApp" },
-      { id: "email", label: "Email" },
-      { id: "telegram", label: "Telegram" },
-    ]}
   />
 </Layout>
