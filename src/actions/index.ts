@@ -51,6 +51,7 @@ const leadInput = z.object({
   phone:         text(40),
   email:         text(320),
   website:       text(500),
+  "current-setup": text(500), // systems pages only, folded into message below
   message:       text(5000),
   source:        text(80),
   locale:        z.enum(["en", "he"]).nullish(),
@@ -103,7 +104,14 @@ export const server = {
       const phone = normalizePhone(phoneRaw) ?? fail(t("Please enter a valid phone number.", "יש להזין מספר טלפון תקין."));
       const email = clean(input.email) ?? fail(t("Email is required.", "יש להזין כתובת אימייל."));
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(t("Please enter a valid email.", "יש להזין כתובת אימייל תקינה."));
-      const message = clean(input.message) ?? fail(t("Please tell us what you need.", "ספרו לנו במה אתם צריכים עזרה."));
+      const rawMessage = clean(input.message) ?? fail(t("Please tell us what you need.", "ספרו לנו במה אתם צריכים עזרה."));
+      /* Systems pages ask "what do you use today?". It travels inside the
+         message so it reaches the CRM, Telegram and email without changing
+         the website_lead.v1 contract with n8n. */
+      const currentSetup = clean(input["current-setup"]);
+      const message = currentSetup
+        ? `${t("Current setup", "כלים נוכחיים")}: ${currentSetup}\n\n${rawMessage}`
+        : rawMessage;
 
       const lead: Lead = {
         leadId: crypto.randomUUID(),
